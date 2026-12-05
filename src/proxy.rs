@@ -52,10 +52,12 @@ pub fn run(name: &str, program: &str, args: &[String]) -> io::Result<i32> {
             match stdin.read_until(b'\n', &mut line) {
                 Ok(0) | Err(_) => break,
                 Ok(_) => {
+                    // Log before forwarding: once the server has the line, the whole
+                    // session can finish and exit before this thread gets to run again.
+                    observe(&lg, &insp, Dir::ToServer, &line);
                     if child_in.write_all(&line).and_then(|_| child_in.flush()).is_err() {
                         break;
                     }
-                    observe(&lg, &insp, Dir::ToServer, &line);
                 }
             }
         }
@@ -73,10 +75,10 @@ pub fn run(name: &str, program: &str, args: &[String]) -> io::Result<i32> {
             match reader.read_until(b'\n', &mut line) {
                 Ok(0) | Err(_) => break,
                 Ok(_) => {
+                    observe(&lg, &insp, Dir::ToAgent, &line);
                     if stdout.write_all(&line).and_then(|_| stdout.flush()).is_err() {
                         break;
                     }
-                    observe(&lg, &insp, Dir::ToAgent, &line);
                 }
             }
         }
