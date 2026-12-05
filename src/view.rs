@@ -71,11 +71,10 @@ pub fn print_new_events(path: &std::path::Path, skip: usize) -> io::Result<usize
     for line in BufReader::new(File::open(path)?).lines() {
         let line = line?;
         n += 1;
-        if n > skip {
-            if let Ok(ev) = serde_json::from_str::<Value>(&line) {
+        if n > skip
+            && let Ok(ev) = serde_json::from_str::<Value>(&line) {
                 println!("{}", format_event(&ev));
             }
-        }
     }
     Ok(n)
 }

@@ -33,13 +33,12 @@ pub fn transform(config: &Value, exe: &str, wrap: bool) -> (Value, Vec<String>) 
             changed.push(name.clone());
         } else if !wrap && is_wrapped(s) {
             let args = s.get("args").and_then(Value::as_array).cloned().unwrap_or_default();
-            if let Some(sep) = args.iter().position(|a| a == "--") {
-                if let Some(orig) = args.get(sep + 1).cloned() {
+            if let Some(sep) = args.iter().position(|a| a == "--")
+                && let Some(orig) = args.get(sep + 1).cloned() {
                     s.insert("command".into(), orig);
                     s.insert("args".into(), Value::Array(args[sep + 2..].to_vec()));
                     changed.push(name.clone());
                 }
-            }
         }
     }
     (config, changed)

@@ -219,8 +219,8 @@ impl Inspector {
             })
             .collect();
         let path = data_dir().join("pins").join(format!("{}.json", safe(&self.server)));
-        if let Ok(old) = fs::read_to_string(&path).map(|s| serde_json::from_str::<Value>(&s)) {
-            if let Ok(Value::Object(old)) = old {
+        if let Ok(old) = fs::read_to_string(&path).map(|s| serde_json::from_str::<Value>(&s))
+            && let Ok(Value::Object(old)) = old {
                 let old_tools = old.get("tools").and_then(Value::as_object).cloned().unwrap_or_default();
                 let changed: Vec<&String> = now.keys().filter(|k| old_tools.get(*k).is_some_and(|v| v != &now[*k])).collect();
                 let added: Vec<&String> = now.keys().filter(|k| !old_tools.contains_key(*k)).collect();
@@ -238,7 +238,6 @@ impl Inspector {
                         detail: format!("tools disappeared since last session: {}", list(&removed)) });
                 }
             }
-        }
         if let Some(dir) = path.parent() {
             let _ = fs::create_dir_all(dir);
         }
